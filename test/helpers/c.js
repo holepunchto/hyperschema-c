@@ -17,6 +17,7 @@ const WORKSPACE = path.join(__dirname, '../c-workspace')
 const SCHEMA_DIR = path.join(WORKSPACE, 'schema')
 const BARE_MAKE = path.join(__dirname, '../../node_modules/.bin/bare-make')
 const CMAKE_FETCH = path.join(__dirname, '../../node_modules/cmake-fetch').replace(/\\/g, '/')
+const CMAKE_PRELUDE = path.join(__dirname, '../../node_modules/cmake-prelude').replace(/\\/g, '/')
 const TIMEOUT = 120000
 
 function generateWorkspaceCMake(hyperschema) {
@@ -25,8 +26,12 @@ function generateWorkspaceCMake(hyperschema) {
     'cmake_minimum_required(VERSION 4.0)',
     '',
     `find_package(cmake-fetch REQUIRED PATHS "${CMAKE_FETCH}")`,
+    `find_package(cmake-prelude REQUIRED PATHS "${CMAKE_PRELUDE}")`,
     '',
     'project(schema_test C)',
+    '',
+    // Windows finds the DLLs the test links next to the executable.
+    'set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")',
     '',
     'fetch_package("github:holepunchto/libcompact")',
     '',
@@ -40,10 +45,9 @@ function generateWorkspaceCMake(hyperschema) {
     '  C_STANDARD 99',
     ')',
     '',
-    // utf is linked explicitly: compact calls libutf inline helpers that only
-    // get inlined away in a release build. In a debug build they stay external,
-    // so utf's objects must be on the link line.
-    `target_link_libraries(schema_test PRIVATE ${target} compact utf)`,
+    // The shared library only exports what the header marks for export, so
+    // linking it checks that every function the test calls is exported.
+    `target_link_libraries(schema_test PRIVATE ${target}::shared)`,
     ''
   ].join('\n')
 }

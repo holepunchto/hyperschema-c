@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "devDependencies": {
-    "bare-make": "^1.7.2",
-    "cmake-fetch": "^1.4.3"
+    "bare-make": "^2.1.2",
+    "cmake-fetch": "^1.6.0",
+    "cmake-prelude": "^0.1.17"
   }
 }
